@@ -11,16 +11,12 @@ function reversed(input) {
 
   // Start offset of every line. A trailing LF ends the last line and does
   // not begin another one, so no start is recorded after a final LF.
-  // Count lines first so the index is one typed array, not a growing list:
-  // at 1,000,000 lines this keeps the index at 4 MB and allocation flat.
-  let lines = 1;
+  // One pass over the LF bytes. A typed-array index needed a counting pass
+  // first and measured slower at 1,000,000 lines, so starts collect in a
+  // plain array in the same pass that finds them.
+  const starts = [0];
   for (let at = input.indexOf(10); at !== -1; at = input.indexOf(10, at + 1)) {
-    if (at + 1 < input.length) lines++;
-  }
-  const starts = new Uint32Array(lines);
-  let next = 1;
-  for (let at = input.indexOf(10); at !== -1; at = input.indexOf(10, at + 1)) {
-    if (at + 1 < input.length) starts[next++] = at + 1;
+    if (at + 1 < input.length) starts.push(at + 1);
   }
 
   // The answer is the input's size, plus one LF when the last line had
