@@ -43,13 +43,17 @@ const arg = process.argv[2];
 if (arg) {
   process.stdout.write(reversed(fs.readFileSync(arg)));
 } else {
+  // The grader hands over /input and /output; its local process driver
+  // names the same two directories through the environment instead.
+  const inDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
   const names = fs
-    .readdirSync("/input")
+    .readdirSync(inDir)
     .filter((name) => name.endsWith(".in"))
     .sort();
   const name = names[0];
   const id = name.slice(0, -3);
-  const answer = reversed(fs.readFileSync(path.join("/input", name)));
-  fs.mkdirSync("/output", { recursive: true });
-  fs.writeFileSync(path.join("/output", id + ".out"), answer);
+  const answer = reversed(fs.readFileSync(path.join(inDir, name)));
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, id + ".out"), answer);
 }
